@@ -1,0 +1,25 @@
+name: unpack
+on:
+  push:
+    paths:
+      - 'chunk/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack site
+        run: |
+          set -e
+          find chunk -type f
+          find chunk -type f -name "part*" | sort | xargs cat | base64 -d | tar xz
+          git rm -rq chunk
+          rm -rf chunk
+          git config user.name "hanihassan-edits"
+          git config user.email "hanihassan.edits@gmail.com"
+          git add -A
+          git commit -m "Deploy Hani Hassan site"
+          git push
